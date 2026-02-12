@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jefferson's Valentine</title>
+    <!-- playful font for valentine mood -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: default;
+        }
+
+        body {
+            background: linear-gradient(145deg, #ffdde1 0%, #fbc2c2 100%);
+            font-family: 'Quicksand', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* floating hearts background (subtle) */
+        body::before {
+            content: "❤️❤️❤️❤️❤️❤️";
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            font-size: 40px;
+            color: rgba(255, 120, 120, 0.1);
+            white-space: nowrap;
+            letter-spacing: 50px;
+            transform: rotate(-5deg);
+            pointer-events: none;
+        }
+
+        .valentine-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 50px 20px 50px 20px;
+            box-shadow: 0 25px 40px rgba(220, 20, 60, 0.25),
+                        0 0 0 2px rgba(255, 220, 240, 0.5);
+            padding: 3rem 2.5rem;
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: 0.3s ease;
+            animation: float 4s infinite alternate ease-in-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes float {
+            from { transform: translateY(0px); }
+            to   { transform: translateY(-8px); }
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #b1305a;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 0 #ffe0f0;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .jeff-signature {
+            font-size: 2.2rem;
+            background: #ff90a0;
+            color: white;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 60px 60px 60px 10px;
+            transform: rotate(-2deg);
+            box-shadow: 0 6px 0 #b34e5e;
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        .question {
+            font-size: 2rem;
+            color: #441e2a;
+            font-weight: 600;
+            margin: 20px 0 30px;
+            background: rgba(255, 235, 240, 0.7);
+            padding: 0.7rem 0;
+            border-radius: 100px;
+            border: 2px dashed #ff99aa;
+        }
+
+        .button-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 2rem;
+            font-weight: 600;
+            padding: 0.7rem 2.2rem;
+            border: none;
+            border-radius: 50px;
+            letter-spacing: 3px;
+            transition: 0.2s all;
+            box-shadow: 0 10px 0 rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+
+        .btn-yes {
+            background: #ff4d6d;
+            color: white;
+            text-shadow: 0 2px 0 #a1334a;
+            box-shadow: 0 12px 0 #801d34;
+            transform: scale(1);
+        }
+
+        .btn-yes:hover {
+            background: #ff3355;
+            transform: scale(1.1);
+            box-shadow: 0 8px 0 #801d34;
+        }
+
+        /* The NO button — it will run away, but we also strictly deny any "no" answer */
+        .btn-no {
+            background: #5a5a6e;
+            color: #dddde0;
+            text-shadow: 0 2px 0 #2f2f3a;
+            box-shadow: 0 12px 0 #3a3a4a;
+            cursor: not-allowed; /* hint it's not allowed, but we use JS to move + deny */
+            position: relative;
+            transition: 0.08s ease-out;
+            will-change: transform, left, top;
+        }
+
+        /* for the moving behavior: no hover effect, just panic move */
+        .btn-no:hover {
+            background: #5a5a6e; /* keep same, movement handled by js */
+            box-shadow: 0 12px 0 #3a3a4a;
+        }
+
+        .accepted-message {
+            margin-top: 40px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #c1224b;
+            background: rgba(255, 240, 245, 0.8);
+            padding: 20px;
+            border-radius: 50px;
+            display: none;
+            border: 3px solid #ffb6c1;
+            backdrop-filter: blur(4px);
+            animation: pop 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            word-break: break-word;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .accepted-message span {
+            background: #ffdae0;
+            padding: 8px 20px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        .heart-beat {
+            animation: beat 1s infinite;
+            display: inline-block;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.3); }
+        }
+
+        /* small extra text */
+        .footnote {
+            margin-top: 30px;
+            color: #a55363;
+            font-size: 1rem;
+            font-style: italic;
+            background: rgba(255,255,240,0.3);
+            padding: 6px;
+            border-radius: 30px;
+        }
+
+        /* responsive */
+        @media (max-width: 550px) {
+            .valentine-card { padding: 2rem 1.5rem; }
+            h1 { font-size: 2rem; }
+            .jeff-signature { font-size: 1.6rem; }
+            .question { font-size: 1.5rem; }
+            .btn { font-size: 1.8rem; padding: 0.5rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="valentine-card">
+        <!-- Jefferson is explicitly asking, name appears twice for emphasis -->
+        <h1>
+            <span>💘</span>
+            <span class="jeff-signature">Jefferson</span>
+            <span>💘</span>
+        </h1>
+
+        <div class="question">
+            ❓ will you be my valentine? ❓
+        </div>
+
+        <!-- Yes & No buttons panel -->
+        <div class="button-panel" id="buttonPanel">
+            <!-- YES button – leads to happy acceptance -->
+            <button class="btn btn-yes" id="yesBtn">YES 💖</button>
+            <!-- NO button – strictly not allowed; runs away AND prevents negative answer -->
+            <button class="btn btn-no" id="noBtn">NO 💔</button>
+        </div>
+
+        <!-- hidden acceptance message, appears only when YES clicked -->
+        <div id="acceptedMsg" class="accepted-message">
+            <span>
+                <span class="heart-beat">❤️</span> yay! you made Jefferson the happiest! <span class="heart-beat">❤️</span>
+            </span>
+        </div>
+        
+        <div class="footnote">
+            ✦ strictly YES only – no other answer accepted ✦
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ---------- strictly accepts YES only ----------
+            // Jefferson is the one asking. She can only press YES.
+            
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const acceptedMsg = document.getElementById('acceptedMsg');
+            const buttonPanel = document.getElementById('buttonPanel');
+
+            // -------------------------------------------------
+            // 1) YES logic – happy valentine acceptance
+            // -------------------------------------------------
+            yesBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                // hide the button panel gracefully
+                buttonPanel.style.opacity = '0.6';
+                buttonPanel.style.pointerEvents = 'none'; // no more clicks
+                // show the heartfelt acceptance message
+                acceptedMsg.style.display = 'block';
+                // optional: disable no button also by making it unreactive
+                noBtn.disabled = true;
+                noBtn.style.opacity = '0.5';
+                noBtn.style.cursor = 'default';
+                yesBtn.disabled = true;
+                yesBtn.style.opacity = '0.8';
+                // add extra Jefferson touch
+                const jeffHeart = document.querySelector('.jeff-signature');
+                if (jeffHeart) {
+                    jeffHeart.innerHTML = '❤️ Jefferson ❤️';
+                }
+                // everything strictly yes
+            });
+
+            // -------------------------------------------------
+            // 2) Strict NO rejection – two layers:
+            //    a) The NO button runs away when hovered/mouse enters
+            //    b) If somehow clicked (touch/move fail), alert & prevent
+            // -------------------------------------------------
+            
+            // ----- runaway effect: no button flees from cursor -----
+            // we only move if the no button is still enabled (not after YES)
+            function moveNoButton() {
+                // if yes was already clicked, do not move, just stay disabled
+                if (yesBtn.disabled) return;
+                
+                const panelRect = buttonPanel.getBoundingClientRect();
+                const noRect = noBtn.getBoundingClientRect();
+
+                // available wandering area inside the panel (with margins)
+                const maxX = panelRect.width - noRect.width - 20;  // 20px buffer
+                const maxY = panelRect.height - noRect.height - 15; 
+
+                // safety: if panel too small, still shift but less
+                if (maxX < 10 || maxY < 10) {
+                    // fallback small movement
+                    noBtn.style.transform = `translate(${Math.random() * 40 - 20}px, ${Math.random() * 30 - 15}px)`;
+                    return;
+                }
+
+                const randomX = Math.floor(Math.random() * maxX);
+                const randomY = Math.floor(Math.random() * maxY);
+
+                // apply relative position within the panel
+                noBtn.style.position = 'relative';
+                noBtn.style.left = `${randomX}px`;
+                noBtn.style.top = `${randomY}px`;
+            }
+
+            // hover triggers escape – mouse enter on no button
+            noBtn.addEventListener('mouseenter', function(e) {
+                // if YES already clicked, button disabled; no move needed
+                if (yesBtn.disabled) return;
+                moveNoButton();
+            });
+
+            // also move when the mouse moves over the no button? a little overkill, but fun
+            // but we add a throttled mousemove to be extra evasive
+            let moveTimer;
+            noBtn.addEventListener('mousemove', function(e) {
+                if (yesBtn.disabled) return;
+                if (!moveTimer) {
+                    moveTimer = setTimeout(function() {
+                        moveNoButton();
+                        moveTimer = null;
+                    }, 30); // delay a bit but still dodgy
+                }
+            });
+
+            // move also when mouse first enters the panel – to preemptively run
+            buttonPanel.addEventListener('mouseenter', function() {
+                if (yesBtn.disabled) return;
+                // small chance to move no button before they target it
+                if (Math.random() > 0.3) moveNoButton();
+            });
+
+            // additionally: move button on window resize to keep relative
+            window.addEventListener('resize', function() {
+                if (!yesBtn.disabled) {
+                    // reset position to avoid overflow; then move a bit
+                    noBtn.style.left = '0px';
+                    noBtn.style.top = '0px';
+                    moveNoButton();
+                }
+            });
+
+            // -------------------------------------------------
+            // 3) absolutely, strictly NO answer accepted.
+            //    If any click reaches the NO button, we intercept:
+            //    - show playful alert that only YES is accepted
+            //    - prevent default, and also move button away
+            // -------------------------------------------------
+            noBtn.addEventListener('click', function(e) {
+                // Strictly deny any form of "no" answer.
+                e.preventDefault();
+                e.stopPropagation();
+                
+                if (yesBtn.disabled) {
+                    // already said yes – no button is dead
+                    return;
+                }
+
+                // Jefferson strictly only accepts YES
+                alert('💌 Only YES is accepted, sweetheart! 💘\n\nJefferson would be overjoyed if you said YES!');
+                
+                // also move button furiously after click attempt
+                moveNoButton();
+                
+                // bonus: shake the no button as punishment
+                noBtn.style.transform = 'translateX(4px)';
+                setTimeout(() => { noBtn.style.transform = ''; }, 200);
+            });
+
+            // also prevent any touch or mousedown context on no button
+            noBtn.addEventListener('mousedown', function(e) {
+                if (!yesBtn.disabled) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    moveNoButton();
+                }
+            });
+
+            // Additional strictness: disable no button via keyboard or form submission etc.
+            noBtn.addEventListener('focus', function(e) {
+                // remove focus immediately because we don't want accidental enter key
+                if (!yesBtn.disabled) {
+                    this.blur(); // prevent accidental keyboard "click"
+                }
+            });
+
+            // avoid pressing 'enter' on no button
+            noBtn.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert('💖 Only YES counts! Please press YES for Jefferson 💖');
+                }
+            });
+
+            // Strictly speaking, we also protect the yes button from being blocked
+            // Everything alright. Jefferson's invitation is safe.
+            
+            // ---- initial subtle movement to show button is playful ----
+            setTimeout(() => {
+                if (!yesBtn.disabled) {
+                    moveNoButton();
+                }
+            }, 200);
+        })();
+    </script>
+    <!--
+        Jefferson’s special Valentine – strictly YES only.
+        No matter what, the answer can only be yes.
+        Jefferson asks with all his heart.
+    -->
+</body>
+</html>
